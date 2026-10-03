@@ -70,9 +70,9 @@ public class EdgeUtils {
             edge.setPrev(null);
             prevEdge.setNext(null);
 
-            if (!edge.getCell().isClosed()) {
+
                 return prevEdge;
-            }
+
         }
 
         return null;

@@ -20,7 +20,7 @@ public class LineUtils {
         double edgeHeight = twinCenter.getY() - cellCenter.getY();
 
         double determinant = lineWidth * edgeHeight - edgeWidth * lineHeight;
-        if (Math.abs(determinant) < 1e-9) {
+        if (Math.abs(determinant) == 0) {
             return null;
         }
 

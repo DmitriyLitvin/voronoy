@@ -42,23 +42,21 @@ public class Main extends Application {
         borderPane.setBottom(button);
         pane.getChildren().add(button);
 
-        Random random = new Random();
-
-        int count = 1000; // Кількість точок, яку потрібно згенерувати
-
-
-        points.add(new Point(24.0, 51.0));
-        points.add(new Point(31.0, 70.0));
-        points.add(new Point(32.0, 41.0));
-        points.add(new Point(33.0, 50.0));
-        points.add(new Point(33.0, 95.0));
-        points.add(new Point(37.0, 46.0));
-        points.add(new Point(20.0, 51.0));
-        points.add(new Point(20.0, 59.0));
-        points.add(new Point(20.0, 81.0));
-        points.add(new Point(21.0, 33.0));
-        points.add(new Point(21.0, 81.0));
-        points.add(new Point(24.0, 33.0));
+//        points.add(new Point(436, 338));
+//        points.add(new Point(438, 397));
+//        points.add(new Point(438, 433));
+//        points.add(new Point(440, 188));
+//        points.add(new Point(440, 483));
+//        points.add(new Point(441, 255));
+//
+//
+//        points.add(new Point(441, 428));
+//        points.add(new Point(442, 85));
+//        points.add(new Point(443, 264));
+//        points.add(new Point(443, 273));
+//        points.add(new Point(444, 394));
+//        points.add(new Point(445, 451));
+//        points.add(new Point(445, 476));
 
 
         points.forEach(p -> {
@@ -100,6 +98,10 @@ public class Main extends Application {
     public void drawVoronoyDiagram(List<Point> polygon) {
         polygon.sort((p1, p2) -> p1.getX() != p2.getX() ? Double.compare(p1.getX(), p2.getX()) : Double.compare(p1.getY(), p2.getY()));
 
+        polygon.forEach(p -> {
+            System.out.println(p.getX() + " " + p.getY());
+        });
+
         Set<Edge> visitedEdges = new HashSet<>();
 
         buildVoronoyDiagram(polygon.stream().toList()).values().forEach(cell -> {
@@ -109,14 +111,14 @@ public class Main extends Application {
             // 1. Обход вперед (по часовой / против часовой стрелке)
             Edge nextEdge = boundary;
             do {
-                checkAndDrawEdge(nextEdge, visitedEdges);
+                checkAndDrawEdge(nextEdge, visitedEdges, Color.BLUE);
                 nextEdge = nextEdge.getNext();
             } while (nextEdge != null && !Objects.equals(boundary, nextEdge));
 
             // 2. Обход назад (в противоположную сторону)
             Edge prevEdge = boundary;
             do {
-                checkAndDrawEdge(prevEdge, visitedEdges);
+                checkAndDrawEdge(prevEdge, visitedEdges, Color.BLUE);
                 prevEdge = prevEdge.getPrev();
             } while (prevEdge != null && !Objects.equals(boundary, prevEdge));
         });
@@ -125,7 +127,7 @@ public class Main extends Application {
     /**
      * Метод проверяет ребро на уникальность и рисует его ровно один раз.
      */
-    private void checkAndDrawEdge(Edge edge, Set<Edge> visitedEdges) {
+    private void checkAndDrawEdge(Edge edge, Set<Edge> visitedEdges, Color color) {
         // Если это полуребро (или его близнец) уже обрабатывалось — выходим
         if (visitedEdges.contains(edge)) {
             return;
@@ -141,7 +143,7 @@ public class Main extends Application {
                     startPoint.getX(), startPoint.getY(),
                     endPoint.getX(), endPoint.getY()
             );
-            line.setStroke(Color.BLUE);
+            line.setStroke(color);
             line.setStrokeWidth(0.5);
             pane.getChildren().add(line);
         }
@@ -177,34 +179,20 @@ public class Main extends Application {
         convexHull.push(sortedVertices.get(0));
         convexHull.push(point);
 
-        sortedVertices.forEach(v -> {
-            Point p1 = convexHull.get(convexHull.size() - 2);
-            double x1 = p1.getX();
-            double y1 = p1.getY();
 
-            Point p2 = convexHull.peek();
-            double x2 = p2.getX();
-            double y2 = p2.getY();
-
-            double x3 = v.getX();
-            double y3 = v.getY();
-
-            while (convexHull.size() > 2 && (x2 - x1) * (y3 - y2) - (y2 - y1) * (x3 - x2) < 0) {
+// Ваш основний цикл тепер виглядає так:
+        sortedVertices.forEach(currentPoint -> {
+            while (convexHull.size() > 2 && isClockwiseOrCollinear(convexHull.get(convexHull.size() - 2), convexHull.peek(), currentPoint)) {
                 convexHull.pop();
-
-                p1 = convexHull.get(convexHull.size() - 2);
-                x1 = p1.getX();
-                y1 = p1.getY();
-
-                p2 = convexHull.peek();
-                x2 = p2.getX();
-                y2 = p2.getY();
             }
-
-            convexHull.push(v);
+            convexHull.push(currentPoint);
         });
 
         return new HashSet<>(convexHull);
+    }
+
+    private static boolean isClockwiseOrCollinear(Point startPoint, Point currentPoint, Point nextPoint) {
+        return (currentPoint.getX() - startPoint.getX()) * (nextPoint.getY() - currentPoint.getY()) - (currentPoint.getY() - startPoint.getY()) * (nextPoint.getX() - currentPoint.getX()) <= 0;
     }
 
     private Line getCommonSupport(Set<Point> leftPolygon, Set<Point> rightPolygon, boolean isUpper) {
@@ -231,7 +219,7 @@ public class Main extends Application {
                 boolean isCollinear = isColLinear(prevDirection, VectorUtils.geDirection(supportLine.getStart(), rightPoint));
                 boolean isShorter = VectorUtils.getLength(supportLine.getStart(), rightPoint) < prevLength;
 
-                if (is(rightPoint, supportLine, isUpper) ||  (isCollinear && isShorter)) {
+                if (is(rightPoint, supportLine, isUpper) || (isCollinear && isShorter)) {
                     supportLine.setEnd(rightPoint);
                 }
             }
@@ -325,9 +313,35 @@ public class Main extends Application {
             return diagram;
         }
 
+//        if (leftDiagram.size() == 6) {
+//            javafx.scene.shape.Line line = new javafx.scene.shape.Line(
+//                    lowerCommonSupport.getStart().getX(),  lowerCommonSupport.getStart().getY(),
+//                    lowerCommonSupport.getEnd().getX(),  lowerCommonSupport.getEnd().getY()
+//            );
+//            line.setStroke(Color.BLUE);
+//            line.setStrokeWidth(0.5);
+//            pane.getChildren().add(line);
+//        }
+
 
         Edge currentEdge = null;
         while (!Objects.equals(upperCommonSupport, lowerCommonSupport)) {
+            if (leftDiagram.size() == 6) {
+                if (chainPoint != null) {
+                    Circle circle = new Circle(chainPoint.getX(), chainPoint.getY(), 1.5, Color.RED);
+                    borderPane.getChildren().add(circle);
+                }
+
+                javafx.scene.shape.Line line = new javafx.scene.shape.Line(
+                        upperCommonSupport.getStart().getX(), upperCommonSupport.getStart().getY(),
+                        upperCommonSupport.getEnd().getX(), upperCommonSupport.getEnd().getY()
+                );
+                line.setStroke(Color.BLUE);
+                line.setStrokeWidth(0.5);
+                pane.getChildren().add(line);
+            }
+
+
             Cell leftCell = leftDiagram.get(upperCommonSupport.getStart());
             Cell rightCell = rightDiagram.get(upperCommonSupport.getEnd());
 
@@ -381,30 +395,12 @@ public class Main extends Application {
 
             if (rightEdge == null && leftEdge == null) {
 
-
                 throw new RuntimeException();
             } else if (rightEdge != null && leftEdge != null && leftDistance == rightDistance) {
-                Point startPoint = leftEdge.getPoint();
-                Point endPoint = leftEdge.getTwin().getPoint();
-                if (isPointsEqual(startPoint, leftPoint)) {
-                    throw new RuntimeException("edge point");
-                } else if (isPointsEqual(endPoint, leftPoint)) {
-                    throw new RuntimeException("edge point");
-                }
-
-                startPoint = rightEdge.getPoint();
-                endPoint = rightEdge.getTwin().getPoint();
-                if (isPointsEqual(startPoint, rightPoint)) {
-                    throw new RuntimeException("edge point");
-                } else if (isPointsEqual(endPoint, rightPoint)) {
-                    throw new RuntimeException("edge point");
-                } else {
-                    throw new RuntimeException("distances are equal");
-                }
+                throw new RuntimeException("distances are equal");
             } else if (leftEdge != null && (rightEdge == null || leftDistance < rightDistance)) {
                 Point startPoint = leftEdge.getPoint();
                 Point endPoint = leftEdge.getTwin().getPoint();
-
 
                 if (isPointsEqual(startPoint, leftPoint)) {
                     throw new RuntimeException("edge point");
@@ -427,6 +423,17 @@ public class Main extends Application {
 
                 nextRightEdge.setTwin(nextLeftEdge);
                 nextLeftEdge.setTwin(nextRightEdge);
+
+                if (leftDiagram.size() == 6) {
+                    javafx.scene.shape.Line line = new javafx.scene.shape.Line(
+                            nextLeftEdge.getPoint().getX(), nextLeftEdge.getPoint().getY(),
+                            nextLeftEdge.getTwin().getPoint().getX(), nextLeftEdge.getTwin().getPoint().getY()
+                    );
+                    line.setStroke(Color.BLACK);
+                    line.setStrokeWidth(0.5);
+                    pane.getChildren().add(line);
+                }
+
 
                 Edge edge = disjunctiveChain.get(leftCell);
                 if (edge == null) {
@@ -473,6 +480,7 @@ public class Main extends Application {
                     throw new RuntimeException("edge point");
                 }
 
+
                 Edge rightTwinEdge = rightEdge.getTwin();
                 Edge nextLeftEdge;
                 Edge nextRightEdge;
@@ -488,6 +496,16 @@ public class Main extends Application {
 
                 nextLeftEdge.setTwin(nextRightEdge);
                 nextRightEdge.setTwin(nextLeftEdge);
+
+                if (leftDiagram.size() == 6) {
+                    javafx.scene.shape.Line line = new javafx.scene.shape.Line(
+                            nextRightEdge.getPoint().getX(), nextRightEdge.getPoint().getY(),
+                            nextRightEdge.getTwin().getPoint().getX(), nextRightEdge.getTwin().getPoint().getY()
+                    );
+                    line.setStroke(Color.BLACK);
+                    line.setStrokeWidth(0.5);
+                    pane.getChildren().add(line);
+                }
 
                 Edge edge = disjunctiveChain.get(rightCell);
                 if (edge == null) {
@@ -644,24 +662,25 @@ public class Main extends Application {
     }
 
     private void eraseLightEdges(Edge edge, Map<Cell, List<Edge>> excludedEdges, Point point, Edge twinEdge, Cell cell) {
-        Cell leftTwinCell = twinEdge.getCell();
+        Cell rightTwinCell = twinEdge.getCell();
         Point twinPoint = twinEdge.getPoint();
 
         Edge erasedEdge = EdgeUtils.eraseEdges(excludedEdges, twinEdge, twinPoint);
-        if (excludedEdges.get(leftTwinCell) == null && idleEdges.get(leftTwinCell) == null) {
-            leftTwinCell.setBoundary(twinEdge);
+        if (excludedEdges.get(rightTwinCell) == null && idleEdges.get(rightTwinCell) == null) {
+            rightTwinCell.setBoundary(twinEdge);
         }
+
+        twinEdge.setPoint(point);
+        twinEdge.setInfinite(false);
+
         if (erasedEdge != null) {
-            excludedEdges.computeIfAbsent(leftTwinCell, k -> new ArrayList<>()).add(erasedEdge);
+            excludedEdges.computeIfAbsent(rightTwinCell, k -> new ArrayList<>()).add(erasedEdge);
         }
 
         EdgeUtils.eraseEdges(excludedEdges, edge, twinPoint);
         if (excludedEdges.get(cell) == null && idleEdges.get(cell) == null) {
             cell.setBoundary(edge);
         }
-
-        twinEdge.setPoint(point);
-        twinEdge.setInfinite(false);
     }
 
     private void eraseLeftEdges(Edge edge, Map<Cell, List<Edge>> excludedEdges, Point point, Edge twinEdge, Cell cell) {
@@ -677,11 +696,12 @@ public class Main extends Application {
         }
 
         EdgeUtils.eraseEdges(excludedEdges, edge, twinPoint);
-        edge.setPoint(point);
-        edge.setInfinite(false);
         if (excludedEdges.get(cell) == null && idleEdges.get(cell) == null) {
             cell.setBoundary(edge);
         }
+
+        edge.setPoint(point);
+        edge.setInfinite(false);
     }
 
     private void addEdge(Edge edge) {
