@@ -313,35 +313,8 @@ public class Main extends Application {
             return diagram;
         }
 
-//        if (leftDiagram.size() == 6) {
-//            javafx.scene.shape.Line line = new javafx.scene.shape.Line(
-//                    lowerCommonSupport.getStart().getX(),  lowerCommonSupport.getStart().getY(),
-//                    lowerCommonSupport.getEnd().getX(),  lowerCommonSupport.getEnd().getY()
-//            );
-//            line.setStroke(Color.BLUE);
-//            line.setStrokeWidth(0.5);
-//            pane.getChildren().add(line);
-//        }
-
-
         Edge currentEdge = null;
         while (!Objects.equals(upperCommonSupport, lowerCommonSupport)) {
-            if (leftDiagram.size() == 6) {
-                if (chainPoint != null) {
-                    Circle circle = new Circle(chainPoint.getX(), chainPoint.getY(), 1.5, Color.RED);
-                    borderPane.getChildren().add(circle);
-                }
-
-                javafx.scene.shape.Line line = new javafx.scene.shape.Line(
-                        upperCommonSupport.getStart().getX(), upperCommonSupport.getStart().getY(),
-                        upperCommonSupport.getEnd().getX(), upperCommonSupport.getEnd().getY()
-                );
-                line.setStroke(Color.BLUE);
-                line.setStrokeWidth(0.5);
-                pane.getChildren().add(line);
-            }
-
-
             Cell leftCell = leftDiagram.get(upperCommonSupport.getStart());
             Cell rightCell = rightDiagram.get(upperCommonSupport.getEnd());
 
