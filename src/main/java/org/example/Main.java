@@ -397,16 +397,6 @@ public class Main extends Application {
                 nextRightEdge.setTwin(nextLeftEdge);
                 nextLeftEdge.setTwin(nextRightEdge);
 
-                if (leftDiagram.size() == 6) {
-                    javafx.scene.shape.Line line = new javafx.scene.shape.Line(
-                            nextLeftEdge.getPoint().getX(), nextLeftEdge.getPoint().getY(),
-                            nextLeftEdge.getTwin().getPoint().getX(), nextLeftEdge.getTwin().getPoint().getY()
-                    );
-                    line.setStroke(Color.BLACK);
-                    line.setStrokeWidth(0.5);
-                    pane.getChildren().add(line);
-                }
-
 
                 Edge edge = disjunctiveChain.get(leftCell);
                 if (edge == null) {
