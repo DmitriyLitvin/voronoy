@@ -1,5 +1,6 @@
 package org.example;
 
+import com.sun.javafx.iio.gif.GIFImageLoaderFactory;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -281,7 +282,6 @@ public class Main extends Application {
         Line perpendicular;
         Map<Cell, List<Edge>> excludedEdges = new HashMap<>();
         Map<Cell, Edge> disjunctiveChain = new HashMap<>();
-
 
         if (Objects.equals(upperCommonSupport, lowerCommonSupport)) {
             Cell leftCell = leftDiagram.get(upperCommonSupport.getStart());
