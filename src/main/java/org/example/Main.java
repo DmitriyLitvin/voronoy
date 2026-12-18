@@ -43,22 +43,6 @@ public class Main extends Application {
         borderPane.setBottom(button);
         pane.getChildren().add(button);
 
-//        points.add(new Point(436, 338));
-//        points.add(new Point(438, 397));
-//        points.add(new Point(438, 433));
-//        points.add(new Point(440, 188));
-//        points.add(new Point(440, 483));
-//        points.add(new Point(441, 255));
-//
-//
-//        points.add(new Point(441, 428));
-//        points.add(new Point(442, 85));
-//        points.add(new Point(443, 264));
-//        points.add(new Point(443, 273));
-//        points.add(new Point(444, 394));
-//        points.add(new Point(445, 451));
-//        points.add(new Point(445, 476));
-
 
         points.forEach(p -> {
             Circle circle = new Circle(p.getX(), p.getY(), 1.5, Color.RED);
